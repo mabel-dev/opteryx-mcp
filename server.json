@@ -1,0 +1,45 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mabel-dev/opteryx-mcp",
+  "title": "Opteryx",
+  "description": "Ask questions of your Opteryx data: find datasets, read schemas, query, and check Opteryx SQL.",
+  "websiteUrl": "https://opteryx.app",
+  "repository": {
+    "url": "https://github.com/mabel-dev/opteryx-mcp",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "opteryx-mcp",
+      "version": "0.1.1",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "named",
+          "name": "--user",
+          "description": "The Opteryx user the personal access token belongs to (or set OPTERYX_USER)",
+          "valueHint": "user"
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "OPTERYX_USER",
+          "description": "The Opteryx user, if --user is not given",
+          "format": "string"
+        },
+        {
+          "name": "OPTERYX_TOKEN",
+          "description": "Personal access token from Opteryx Studio settings. On macOS, `opteryx-mcp login` stores it in the Keychain instead.",
+          "format": "string",
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

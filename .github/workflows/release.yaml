@@ -27,3 +27,47 @@ jobs:
 
     - name: Publish package distributions to PyPI
       uses: pypa/gh-action-pypi-publish@release/v1
+
+  # Lists the release in the official MCP Registry once it is on PyPI. The
+  # registry checks the `mcp-name` marker in the README and that server.json's
+  # version matches the tag.
+  registry:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.8
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: check server.json matches the tag
+      run: |
+        tag="${GITHUB_REF_NAME#v}"
+        python3 - "$tag" <<'PY'
+        import json, sys
+        tag = sys.argv[1]
+        doc = json.load(open("server.json"))
+        versions = {doc["version"], *(p["version"] for p in doc.get("packages", []))}
+        if versions != {tag}:
+            sys.exit(f"server.json versions {sorted(versions)} do not match tag {tag}")
+        PY
+
+    - name: wait for the package on PyPI
+      run: |
+        for _ in $(seq 30); do
+          curl -sf "https://pypi.org/pypi/opteryx-mcp/${GITHUB_REF_NAME#v}/json" > /dev/null && exit 0
+          sleep 10
+        done
+        echo "opteryx-mcp ${GITHUB_REF_NAME#v} not on PyPI after 5 minutes" && exit 1
+
+    - name: install mcp-publisher
+      run: |
+        curl -sL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+
+    - name: publish to the MCP Registry
+      run: |
+        ./mcp-publisher login github-oidc
+        ./mcp-publisher publish

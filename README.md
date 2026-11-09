@@ -1,5 +1,7 @@
 # opteryx-mcp
 
+<!-- mcp-name: io.github.mabel-dev/opteryx-mcp -->
+
 Connect Claude Desktop, Claude Code and other MCP clients to
 [Opteryx](https://opteryx.app). Ask questions about your data in plain English;
 the assistant finds datasets, reads schemas, queries, and checks Opteryx SQL,
